@@ -13,3 +13,5 @@ Thumbs.db
 *.log
 .vite/
 .vite-temp/
+
+vendor/*/

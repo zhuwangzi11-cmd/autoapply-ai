@@ -1,0 +1,209 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AutoApply AI - 智能简历诊断与职位投递工具。分析简历结构、匹配职位、批量投递、追踪反馈。" />
+<meta name="keywords" content="简历,简历分析,职位匹配,求职工具,AutoApply,AI简历" />
+<meta property="og:title" content="AutoApply AI" />
+<meta property="og:description" content="智能简历诊断与职位投递工具 — 分析简历、匹配职位、批量投递、追踪反馈" />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#1d7a5c" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231d7a5c%27/%3E%3Cpath d=%27M8 10h16M8 16h16M8 22h10%27 stroke=%27white%27 stroke-width=%272.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E" />
+<title>AutoApply AI</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AA</div>
+          <div>
+            <strong>AutoApply AI</strong>
+            <span>智能简历投递工作台</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="主导航?>
+          <a href="#resume" class="active" data-section="resume"><i data-lucide="file-text"></i><span>简历诊断?/span></a>
+          <a href="#jobs" data-section="jobs"><i data-lucide="briefcase-business"></i><span>职位匹配</span></a>
+          <a href="#delivery" data-section="delivery"><i data-lucide="send"></i><span>批量投递?/span></a>
+          <a href="#feedback" data-section="feedback"><i data-lucide="inbox"></i><span>反馈追踪</span></a>
+        </nav>
+
+        <section class="side-panel">
+          <div class="metric">
+            <span>自动模式</span>
+            <label class="switch">
+              <input id="aiMode" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+          <p>匹配度阈值、招呼语和平台优先级都可以自动决策，也可以人工调整。?/p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <h1>自动投递，不只是群发简历?/h1>
+            <p>先修简历，再匹配职位，优先内推和公司邮箱，最后追踪每一次投递反馈。?/p>
+          </div>
+          <button id="runAllBtn" class="primary-btn">
+            <i data-lucide="sparkles"></i>
+            <span>一键分析并投递?/span>
+          </button>
+        </header>
+
+        <section id="resume" class="band resume-grid">
+          <div class="panel input-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Resume</span>
+                <h2>上传或粘贴简历?/h2>
+              </div>
+              <label class="file-btn" for="resumeFile">
+                <i data-lucide="upload"></i>
+                <span>上传文件</span>
+              </label>
+              <input id="resumeFile" type="file" accept=".txt,.md,.pdf,.docx" />
+            </div>
+            <textarea id="resumeText" spellcheck="false" placeholder="把简历内容粘贴到这里，或上传 txt / md / pdf 文件。?></textarea>
+            <div class="toolbar">
+              <button id="analyzeBtn" class="secondary-btn">
+                <i data-lucide="scan-search"></i>
+                <span>分析简历?/span>
+              </button>
+              <button id="sampleBtn" class="ghost-btn">
+                <i data-lucide="wand-sparkles"></i>
+                <span>填入示例</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel score-panel">
+            <div class="score-ring" aria-label="简历评分?>
+              <span id="resumeScore">--</span>
+              <small>简历分</small>
+            </div>
+            <div>
+              <span class="eyebrow">Diagnosis</span>
+              <h2>问题与修改建议?/h2>
+              <ul id="resumeIssues" class="issue-list">
+                <li>上传或粘贴简历嗗悗锛岃繖閲屼細鏄剧ず缁撴瀯銆佸叧閿瘝銆侀噺鍖栨垚鏋滃拰椋庨櫓鐐广€?/li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="jobs" class="band">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Matching</span>
+              <h2>职位匹配涓庣淮搴︽媶瑙?/h2>
+            </div>
+            <div class="filters">
+              <label>
+                <span>投递阈值?/span>
+                <input id="threshold" type="range" min="50" max="95" value="80" />
+                <strong id="thresholdValue">80%</strong>
+              </label>
+              <button id="matchBtn" class="secondary-btn">
+                <i data-lucide="radar"></i>
+                <span>重新匹配</span>
+              </button>
+            </div>
+          </div>
+          <div id="jobGrid" class="job-grid"></div>
+        </section>
+
+        <section id="delivery" class="band delivery-layout">
+          <div class="panel">
+            <div class="section-heading compact">
+              <div>
+                <span class="eyebrow">Delivery</span>
+                <h2>平台与投递策略?/h2>
+              </div>
+              <button id="sendBtn" class="primary-btn">
+                <i data-lucide="send-horizontal"></i>
+                <span>鎶曢€?80% 浠ヤ笂</span>
+              </button>
+            </div>
+            <div class="platform-list">
+              <label><input type="checkbox" checked value="鍐呮帹鑱旂郴浜? /> 鍐呮帹鑱旂郴浜轰紭鍏?/label>
+              <label><input type="checkbox" checked value="鍏徃鎷涜仒閭" /> 鍏徃鎷涜仒閭</label>
+              <label><input type="checkbox" checked value="Boss鐩磋仒" /> Boss鐩磋仒</label>
+              <label><input type="checkbox" checked value="鐚庤仒" /> 鐚庤仒</label>
+              <label><input type="checkbox" value="鎷夊嬀" /> 鎷夊嬀</label>
+            </div>
+            <div class="automation-options">
+              <label><input id="autoGreeting" type="checkbox" checked /> 鑷姩鐢熸垚鎷涘懠璇?/label>
+              <label><input id="autoFollowup" type="checkbox" checked /> 48 灏忔椂鏃犲弽棣堣嚜鍔ㄨ窡杩?/label>
+              <label><input id="riskGuard" type="checkbox" checked /> 閬垮厤閲嶅鎶曢€掑悓鍏徃鍚屽矖浣?/label>
+            </div>
+          </div>
+
+          <div class="panel greeting-panel">
+            <span class="eyebrow">Message</span>
+            <h2>AI 鎷涘懠璇瑙?/h2>
+            <textarea id="greetingText" spellcheck="false"></textarea>
+          </div>
+        </section>
+
+        <section id="feedback" class="band">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Feedback</span>
+              <h2>鎶曢€掑弽棣堥棴鐜?/h2>
+            </div>
+            <button id="exportBtn" class="ghost-btn">
+              <i data-lucide="download"></i>
+              <span>瀵煎嚭璁板綍</span>
+            </button>
+          </div>
+          <div class="feedback-grid">
+            <div class="status-tile">
+              <span id="sentCount">0</span>
+              <small>宸叉姇閫?/small>
+            </div>
+            <div class="status-tile">
+              <span id="replyCount">0</span>
+              <small>棰勮鍥炲</small>
+            </div>
+            <div class="status-tile">
+              <span id="interviewCount">0</span>
+              <small>娼滃湪闈㈣瘯</small>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>宀椾綅</th>
+                  <th>鍏徃</th>
+                  <th>鍖归厤搴?/th>
+                  <th>娓犻亾</th>
+                  <th>鐘舵€?/th>
+                  <th>涓嬩竴姝?/th>
+                </tr>
+              </thead>
+              <tbody id="feedbackRows">
+                <tr><td colspan="6">杩樻病鏈夋姇閫掕褰曘€?/td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+      <div id="loadingOverlay" class="loading-overlay" hidden>
+    <div class="spinner"></div>
+    <span>分析中…</span>
+  </div>
+</main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+
